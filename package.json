@@ -1,0 +1,39 @@
+{
+  "name": "@agentauth/openclaw-skill",
+  "version": "0.1.0",
+  "description": "Minimal friction agent authorization for OpenClaw",
+  "main": "index.js",
+  "type": "module",
+  "scripts": {
+    "test": "echo \"No tests yet\""
+  },
+  "keywords": [
+    "agentauth",
+    "openclaw",
+    "skill",
+    "authorization",
+    "delegation"
+  ],
+  "author": "Klawd <klawdebot@gmail.com>",
+  "license": "MIT",
+  "dependencies": {
+    "@agentauth/core": "^0.1.0",
+    "jsonwebtoken": "^9.0.2"
+  },
+  "openclaw": {
+    "skill": {
+      "name": "agentauth",
+      "description": "Agent authorization with minimal friction",
+      "commands": [
+        "agentauth:init",
+        "agentauth:request",
+        "agentauth:status",
+        "agentauth:revoke"
+      ],
+      "hooks": {
+        "install": "init",
+        "message": "handleCallback"
+      }
+    }
+  }
+}
