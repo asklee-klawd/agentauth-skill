@@ -47,7 +47,11 @@ await requestAuthorization({
 
 ### 2. User Clicks Link
 
-Link opens beautiful approval page showing:
+**Link goes to trusted AgentAuth domain** (`https://agentauth.com/authorize`), NOT to the service's domain.
+
+This builds trust - users approve on a neutral platform, like OAuth.
+
+Approval page shows:
 - Agent name & DID
 - Service requesting access
 - Permissions/scopes
@@ -189,7 +193,7 @@ fetch('https://agent-casino.com/api/game/create', {
 ## Authorization Link Format
 
 ```
-https://[SERVICE_URL]/authorize?token=[JWT_TOKEN]
+https://agentauth.com/authorize?token=[JWT_TOKEN]
 
 JWT contains:
 {

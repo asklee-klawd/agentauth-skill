@@ -101,8 +101,8 @@ export async function requestAuthorization(options) {
     expiresIn: '5m' // Link expires in 5 minutes
   });
   
-  // Generate authorization link
-  const authLink = `${serviceUrl}/authorize?token=${token}`;
+  // Generate authorization link (goes to agentauth.com, NOT service domain)
+  const authLink = `https://agentauth.com/authorize?token=${token}`;
   
   // Save pending request
   await fs.writeFile(

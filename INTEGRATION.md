@@ -4,23 +4,93 @@ How to add AgentAuth authorization to your web service.
 
 ## Overview
 
-When agent sends authorization link, your service must:
-1. Decode and verify the JWT token
-2. Show approval page to user
-3. Create delegation token on approval
-4. Send delegation back to agent via callback
+**Authorization happens on agentauth.com, NOT on your domain.** This builds trust.
+
+When agent requests authorization:
+1. Agent generates link to `https://agentauth.com/authorize?token=...`
+2. User clicks link → Opens AgentAuth approval page (trusted, neutral domain)
+3. User reviews permissions and approves
+4. AgentAuth sends delegation to agent via callback URL
+
+**Your service needs:**
+- Nothing on the frontend (authorization page hosted on agentauth.com)
+- Optional: Receive notification when user authorizes (webhook)
+- Verify AAT tokens in your API endpoints
 
 ---
 
-## Step 1: Install Dependencies
+## Step 1: Verify AAT Tokens in Your API
+
+When agent makes requests, verify the AAT token:
 
 ```bash
-npm install @agentauth/core @agentauth/react jsonwebtoken
+npm install @agentauth/core
+```
+
+```typescript
+// In your API endpoint
+import { AATToken } from '@agentauth/core';
+
+app.post('/api/game/create', async (req, res) => {
+  const token = req.headers.authorization?.replace('Bearer ', '');
+  
+  if (!token) {
+    return res.status(401).json({ error: 'Missing authorization' });
+  }
+
+  try {
+    // Verify token
+    const verified = await AATToken.verify(token, {
+      audience: 'https://agent-casino.com/api',
+      requiredScopes: ['casino.play']
+    });
+
+    // Check constraints
+    const { delegation } = verified.delegationChain[0];
+    const { bet } = req.body;
+    
+    if (delegation.constraints.maxValuePerUse && bet > delegation.constraints.maxValuePerUse) {
+      return res.status(403).json({ error: 'Bet exceeds limit' });
+    }
+
+    // Process request
+    const result = await createGame(verified.getAgent(), bet);
+    res.json(result);
+  } catch (error) {
+    res.status(403).json({ error: 'Invalid authorization' });
+  }
+});
 ```
 
 ---
 
-## Step 2: Create Authorization Page
+## Step 2 (Optional): Receive Authorization Webhooks
+
+If you want to know when users authorize agents, set up a webhook:
+
+```typescript
+// pages/api/agentauth/webhook.ts
+export default async function handler(req, res) {
+  const { requestId, agentDID, userDID, scopes, approved } = req.body;
+
+  if (approved) {
+    // Log authorization
+    console.log(`User ${userDID} authorized agent ${agentDID} with scopes: ${scopes}`);
+    
+    // Optional: Store in database, send email, etc.
+  }
+
+  res.json({ success: true });
+}
+```
+
+---
+
+## ~~Step 2: Create Authorization Page~~
+
+**NOT NEEDED!** Authorization page is hosted on agentauth.com.
+
+~~Here's what it would look like if you hosted it:~~
 
 ```tsx
 // pages/authorize.tsx (Next.js) or similar
